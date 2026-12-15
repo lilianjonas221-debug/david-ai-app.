@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DAVID AI</title>
+<link rel="manifest" href="/static/manifest.json">
+<meta name="theme-color" content="#101827">
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#0b1120;
+ color:white;
+ height:100vh;
+ display:flex;
+ flex-direction:column;
+}
+header{
+ background:#111c2e;
+ padding:18px;
+ display:flex;
+ align-items:center;
+ gap:12px;
+ border-bottom:1px solid #26364b;
+}
+.logo{
+ width:43px;height:43px;
+ border-radius:14px;
+ background:linear-gradient(135deg,#00e5bd,#168bff);
+ display:grid;place-items:center;
+ color:#071323;font-weight:bold;font-size:22px;
+}
+header h2{margin:0;font-size:21px}
+header small{color:#00d9b5}
+#chat{
+ flex:1;overflow-y:auto;
+ padding:18px 13px;
+ display:flex;flex-direction:column;gap:18px;
+}
+.message{
+ max-width:88%;
+ padding:14px 16px;
+ border-radius:18px;
+ line-height:1.5;
+ font-size:16px;
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+}
+.bot{
+ align-self:flex-start;
+ background:#19283b;
+ border:1px solid #263b52;
+ border-bottom-left-radius:5px;
+}
+.user{
+ align-self:flex-end;
+ background:linear-gradient(135deg,#087f83,#0870a8);
+ border-bottom-right-radius:5px;
+}
+.name{font-size:12px;color:#00e5bd;margin-bottom:6px}
+footer{
+ padding:12px;
+ background:#111c2e;
+ border-top:1px solid #26364b;
+}
+form{
+ display:flex;gap:9px;
+ max-width:750px;margin:auto;
+}
+textarea{
+ flex:1;resize:none;
+ border:1px solid #344b63;
+ background:#1b2b40;
+ color:white;border-radius:18px;
+ padding:15px;font-size:16px;
+ outline:none;min-height:52px;
+}
+button{
+ border:0;border-radius:16px;
+ background:#00c9a7;color:#071323;
+ font-weight:bold;padding:0 19px;
+ font-size:16px;
+}
+button:disabled{opacity:.5}
+.hint{text-align:center;color:#8193a9;font-size:11px;margin-top:9px}
+</style>
+
+<style>
+body {
+  background: #050807 !important;
+  color: #eafff1 !important;
+  font-family: Arial, sans-serif !important;
+}
+header, footer {
+  background: #09130e !important;
+  border-color: #123c25 !important;
+}
+h1, h2, .name {
+  color: #20ff75 !important;
+}
+.message {
+  background: #101d15 !important;
+  border: 1px solid #17472b !important;
+  border-radius: 16px !important;
+  padding: 14px !important;
+}
+button {
+  background: #16c957 !important;
+  color: #001b09 !important;
+  border: none !important;
+  border-radius: 12px !important;
+  font-weight: bold !important;
+}
+textarea {
+  background: #101d15 !important;
+  color: white !important;
+  border: 1px solid #20c963 !important;
+  border-radius: 12px !important;
+}
+</style>
+
+</head>
+<body>
+<header>
+ <div class="logo">N</div>
+ <div>
+  <h2>DAVID AI</h2>
+  <small>● Msaidizi wako yuko tayari</small>
+ </div>
+</header>
+
+<main id="chat">
+ <div class="message bot">
+  <div class="name">DAVID AI</div>
+  Mimi ni msaidizi wako mwenye akili bandia, aliyeundwa na DAVID JONAS SUMARY. Ninatumia teknolojia ya Google Gemini.
+ </div>
+</main>
+
+<footer>
+ <form id="form">
+  <textarea id="input" rows="1" placeholder="Andika ujumbe wako..."></textarea>
+  <button id="send" type="submit">Tuma</button>
+ </form>
+ <div class="hint">DAVID AI inaweza kufanya makosa. Hakiki taarifa muhimu.</div>
+</footer>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/static/sw.js")
+      .catch(err => console.log(err));
+  });
+}
+
+document.getElementById("form").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const input = document.getElementById("input");
+  const send = document.getElementById("send");
+  const chat = document.getElementById("chat");
+  const message = input.value.trim();
+
+  if (!message) return;
+
+  const user = document.createElement("div");
+  user.className = "message user";
+  user.textContent = message;
+  chat.appendChild(user);
+
+  input.value = "";
+  send.disabled = true;
+
+  const bot = document.createElement("div");
+  bot.className = "message bot";
+  bot.textContent = "DAVID AI anafikiria...";
+  chat.appendChild(bot);
+
+  chat.scrollTop = chat.scrollHeight;
+
+  try {
+    const response = await fetch("/chat", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({message: message})
+    });
+
+    const data = await response.json();
+    bot.textContent = data.reply || "Samahani, hakuna jibu lililopatikana.";
+
+  } catch (error) {
+    bot.textContent = "Samahani, kuna tatizo la muunganisho.";
+  }
+
+  send.disabled = false;
+  input.focus();
+  chat.scrollTop = chat.scrollHeight;
+});
+
+</script>
+</body>
+</html>
